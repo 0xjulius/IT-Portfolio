@@ -26,7 +26,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/generate-og.mjs",
     "preview": "vite preview"
   },
   "devDependencies": {
