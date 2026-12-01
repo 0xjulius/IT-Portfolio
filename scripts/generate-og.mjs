@@ -22,11 +22,27 @@ const escapeAttr = (str = "") =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 
-const toAbsoluteUrl = (img) => {
+const findBuiltAssetUrl = (img) => {
   if (!img) return `${SITE_URL}/images/favicon.png`;
   if (/^https?:\/\//i.test(img)) return img;
-  // Jos Vite palautti asset-polun esim. /assets/project23-xxxx.png tai /images/...
+
   const cleanPath = img.startsWith("/") ? img : `/${img}`;
+  const parsed = path.parse(cleanPath);
+  const baseName = parsed.name.replace(/-[A-Za-z0-9_-]{6,}$/, "");
+  const assetsDir = path.join(distDir, "assets");
+
+  if (fs.existsSync(assetsDir)) {
+    const files = fs.readdirSync(assetsDir);
+    const match = files.find(
+      (file) =>
+        file === `${parsed.name}${parsed.ext}` ||
+        (file.startsWith(`${baseName}-`) && file.endsWith(parsed.ext)),
+    );
+    if (match) {
+      return `${SITE_URL}/assets/${match}`;
+    }
+  }
+
   return `${SITE_URL}${cleanPath}`;
 };
 
@@ -72,7 +88,7 @@ try {
 
     const pageTitle = `${title} | ${AUTHOR}`;
     const url = `${SITE_URL}/blog/${project.slug}`;
-    const imageUrl = toAbsoluteUrl(project.image);
+    const imageUrl = findBuiltAssetUrl(project.image);
 
     let html = template;
     html = html.replace(
