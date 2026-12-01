@@ -98,8 +98,8 @@ export const projectsData = [
       "Moderni web-sovellus, joka sisältää interaktiivisia kasinopelielämyksiä, kuten Plinko, Roulette ja Crash.",
     github: "https://github.com/0xjulius/Casino-Fun-Games",
     live: "https://agora-play.vercel.app",
-    badgeEn: "NEW!",
-    badgeFi: "UUSI!",
+    badgeEn: "",
+    badgeFi: "",
   },
   {
     slug: "duunify-mini-saas",
