@@ -87,7 +87,7 @@ export const projectsData = [
     slug: "gyre-roulette",
     hasArticle: true,
     publishedAt: "2026-09-02",
-    updatedAt: "2026-10-25",
+    updatedAt: "2026-12-01",
     tags: ["React", "TypeScript", "Tailwind CSS", "Framer Motion", "Front-End"],
     image: project23,
     titleEn: "AgoraPlay – Interactive Play-for-Fun Casino Games",
