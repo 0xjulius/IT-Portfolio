@@ -63,7 +63,10 @@ Aktiivinen peli päätellään osoitteesta (`location.pathname`) eikä erillises
 ## 3. Pelit
  
 ## 3.1 Gyre Roulette
- 
+
+![Projektin kuvakaappaus](/images/agora/roulette.png)
+> Kuvakaappaus: Roulette-pelin käyttöliittymän toiminnallisuuden esittely.
+
 Gyre on 15-paikkainen ruletti (numerot 0–14):
  
 | Väri | Numerot | Kerroin | Todennäköisyys |
@@ -86,20 +89,30 @@ Gyre on 15-paikkainen ruletti (numerot 0–14):
 **Nollavoitto (Green):** kun pelaaja osuu nollaan, `RouletteGame` käynnistää dramaattisen sekvenssin: ruutu tummenee (`bg-black/80`), `LightningCanvas` piirtää salaman ja `0.wav` soi. Salama poistuu 600 ms:n kohdalla ja tummennus 1 200 ms:n kohdalla. Harvinainen tapahtuma saa näin oman, muistettavan hetkensä.
  
 ## 3.2 Crash
- 
+
+![Projektin kuvakaappaus](/images/agora/crash.png)
+> Kuvakaappaus: Crash-pelin käyttöliittymän toiminnallisuuden esittely.
+
 Crash-pelissä kerroin nousee ajan funktiona, ja pelaajan on kotiutettava ennen kuin peli "kaatuu". Tämä näkyy vetohistoriassa (`LiveBetsHistory`) kolmena tilana:
  
 - **In flight** (`playing`): veto on käynnissä, tila pulssaa keltaisena.
 - **Cash Out** (`won`): kotiutuskerroin ja voitto näkyvät vihreinä.
 - **Crashed** (`lost`): panos menetetty, punainen merkintä.
+
 ## 3.3 Hilo
+
+![Projektin kuvakaappaus](/images/agora/hilo.png)
+> Kuvakaappaus: HiLo-pelin käyttöliittymän toiminnallisuuden esittely.
  
 Hilo on korttipeli, jossa pelaaja arvaa, onko seuraava kortti suurempi vai pienempi. Kertoimet kumuloituvat askel askeleelta, ja pelaaja voi milloin tahansa kotiuttaa. `HistoryCardTooltip` näyttää jokaisesta historiakortista tiedot (panos, kerroin, maksu ja voitto) neljässä eri tilassa: aloituskortti, ohitettu kortti, nykyinen kortti ja kotiutus.
  
 Tooltip renderöidään **React-portaalilla** suoraan `document.body`-elementtiin. Näin se ei jää minkään `overflow: hidden` -vanhemman alle piiloon. Sijainti lasketaan kohdekortin `getBoundingClientRect()`-arvosta, ja se rajataan ikkunan reunojen sisään 12 pikselin marginaalilla.
  
 ## 3.4 Plinko
- 
+
+![Projektin kuvakaappaus](/images/agora/plinko.png)
+> Kuvakaappaus: Plinko-pelin käyttöliittymän toiminnallisuuden esittely.
+
 Plinko on pudotuspeli, jossa pallo valuu tappien läpi eri kertoimien lokeroihin. Sille on omat tausta- ja ääniresurssinsa (`plinko-bg.png`, `drop.wav`).
  
 ---
