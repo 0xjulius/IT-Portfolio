@@ -1,6 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import {
+  motion,
+  useReducedMotion,
+  useAnimationControls,
+  AnimatePresence,
+} from "framer-motion";
 import { FaGithub, FaExternalLinkAlt, FaBookOpen } from "react-icons/fa";
 import { useLanguage } from "../context/LanguageContext";
 import { setArticleLike } from "../utils/postStats";
@@ -35,6 +40,37 @@ const writeLiked = (slug, value) => {
   }
 };
 
+// Tykkäyksen "räjähdys": pieniä pisteitä sydämen ympärille + laajeneva rengas
+const BURST_DOTS = Array.from({ length: 8 }, (_, i) => {
+  const angle = (i / 8) * Math.PI * 2 - Math.PI / 2;
+  return { x: Math.cos(angle) * 22, y: Math.sin(angle) * 22 };
+});
+
+const HeartBurst = () => (
+  <span
+    aria-hidden="true"
+    className="pointer-events-none absolute inset-0 flex items-center justify-center"
+  >
+    <motion.span
+      className="absolute h-4 w-4 rounded-full border-2 border-red-400"
+      initial={{ opacity: 0.7, scale: 0.4 }}
+      animate={{ opacity: 0, scale: 2.2 }}
+      transition={{ duration: 0.55, ease: "easeOut" }}
+    />
+    {BURST_DOTS.map((d, i) => (
+      <motion.span
+        key={i}
+        className={`absolute h-1.5 w-1.5 rounded-full ${
+          i % 2 ? "bg-red-400" : "bg-rose-300"
+        }`}
+        initial={{ opacity: 1, scale: 0.4, x: 0, y: 0 }}
+        animate={{ opacity: 0, scale: 1, x: d.x, y: d.y }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
+      />
+    ))}
+  </span>
+);
+
 export default function ProjectCard({
   slug,
   hasArticle,
@@ -54,6 +90,9 @@ export default function ProjectCard({
   const [likes, setLikes] = useState(stats?.likes ?? 0);
   const [liked, setLiked] = useState(() => (slug ? readLiked(slug) : false));
   const likeBusy = useRef(false);
+  const heartControls = useAnimationControls();
+  const [burstId, setBurstId] = useState(0);
+  const countAnim = useRef(false); // true vasta käyttäjän klikkauksen jälkeen
 
   // Päivitetään luku, kun tilastot saapuvat palvelimelta
   useEffect(() => {
@@ -71,6 +110,23 @@ export default function ProjectCard({
     setLiked(next);
     writeLiked(slug, next);
     setLikes((n) => Math.max(0, n + (next ? 1 : -1)));
+
+    if (!reduceMotion) {
+      countAnim.current = true;
+      if (next) {
+        setBurstId((n) => n + 1);
+        heartControls.start({
+          scale: [1, 1.6, 0.85, 1.15, 1],
+          rotate: [0, -14, 10, -4, 0],
+          transition: { duration: 0.6, ease: "easeOut" },
+        });
+      } else {
+        heartControls.start({
+          scale: [1, 0.7, 1],
+          transition: { duration: 0.25, ease: "easeOut" },
+        });
+      }
+    }
 
     const result = await setArticleLike(slug, next);
     if (typeof result === "number") {
@@ -219,19 +275,42 @@ export default function ProjectCard({
                     }
                     className={`inline-flex items-center gap-1.5 rounded-full border border-white bg-white/90 px-3 py-1 text-sm font-semibold text-slate-700 shadow-sm transition duration-200 hover:bg-white active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300`}
                   >
-                    <svg
-                      className={`h-4 w-4 text-red-500 transition-transform duration-200 ${
-                        liked ? "scale-110" : ""
-                      }`}
-                      viewBox="0 0 24 24"
-                      fill={liked ? "currentColor" : "none"}
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      aria-hidden="true"
-                    >
-                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                    </svg>
-                    <span>{likes}</span>
+                    <span className="relative inline-flex">
+                      <motion.svg
+                        animate={heartControls}
+                        className="h-4 w-4 text-red-500"
+                        viewBox="0 0 24 24"
+                        fill={liked ? "currentColor" : "none"}
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        aria-hidden="true"
+                      >
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                      </motion.svg>
+                      {burstId > 0 && <HeartBurst key={burstId} />}
+                    </span>
+                    {/* Luku vierähtää ylös/alas, kun tykkäys muuttuu */}
+                    <span className="relative inline-flex min-w-[1ch] justify-center">
+                      <AnimatePresence mode="popLayout" initial={false}>
+                        <motion.span
+                          key={likes}
+                          initial={
+                            countAnim.current
+                              ? { y: liked ? 10 : -10, opacity: 0 }
+                              : false
+                          }
+                          animate={{ y: 0, opacity: 1 }}
+                          exit={
+                            countAnim.current
+                              ? { y: liked ? -10 : 10, opacity: 0 }
+                              : undefined
+                          }
+                          transition={{ duration: 0.2 }}
+                        >
+                          {likes}
+                        </motion.span>
+                      </AnimatePresence>
+                    </span>
                   </button>
                 </div>
               )}
