@@ -19,6 +19,7 @@ import Studies from "./components/Studies.jsx";
 import Thesis from "./components/Thesis.jsx";
 import Skills from "./components/Skills.jsx";
 import Awards from "./components/Awards.jsx";
+import Header from "./components/Header.jsx"
 import ScrollToTopButton from "./components/ScrollToTopButton.jsx";
 import Technologies from "./components/Technologies.jsx";
 import Gallery from "./components/Gallery.jsx";
@@ -88,6 +89,7 @@ function PortfolioHome() {
 
   return (
     <>
+      <Header />
       <Hero />
       <Navbar />
       <Technologies />

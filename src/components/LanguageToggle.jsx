@@ -4,12 +4,22 @@ import { useLanguage } from "../context/LanguageContext";
 // Sama raja kuin ScrollToTopButtonissa: tämän yli vieritettäessä
 // kielipainike väistyy mobiilissa ja ylös-nappi ilmestyy samaan kohtaan.
 const SCROLL_TOP_THRESHOLD = 300;
+const FADE_IN_DELAY_MS = 3000;
 
 const LanguageToggle = () => {
   const { lang, toggleLanguage } = useLanguage();
+  const [hasEntered, setHasEntered] = useState(false);
   const [isVisible, setIsVisible] = useState(true); // desktop-logiikka
   const [nearTop, setNearTop] = useState(true); // mobiililogiikka
   const isEn = lang === "en";
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setHasEntered(true);
+    }, FADE_IN_DELAY_MS);
+
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -33,18 +43,21 @@ const LanguageToggle = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const showDesktop = hasEntered && isVisible;
+  const showMobile = hasEntered && nearTop;
+
   return (
     <button
       onClick={toggleLanguage}
       aria-label="Vaihda kieltä / Switch language"
-      className={`fixed z-[9999] flex items-center justify-between rounded-full bg-[#00A3E0] shadow-lg border-none outline-none cursor-pointer transition-all duration-500 ease-in-out
+      className={`fixed z-[9999] flex items-center justify-between rounded-full bg-[#00A3E0] shadow-lg border-none outline-none cursor-pointer transition-all duration-700 ease-out
         w-[6.5rem] h-[3.25rem] px-3
         bottom-10 right-10
         lg:w-24 lg:h-12 lg:shadow-xl lg:shadow-sky-500/30
         lg:top-8 lg:bottom-auto lg:right-auto lg:left-12 ${
-          isVisible ? "" : "lg:opacity-0 lg:scale-90 lg:pointer-events-none"
+          showDesktop ? "" : "lg:opacity-0 lg:scale-90 lg:pointer-events-none"
         } ${
-          nearTop
+          showMobile
             ? ""
             : "max-lg:opacity-0 max-lg:scale-90 max-lg:pointer-events-none"
         }`}

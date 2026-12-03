@@ -510,7 +510,7 @@ const Hero = () => {
               variants={fadeVariants(0.1, 16)}
               initial="hidden"
               animate={controls}
-              className="mt-0 bg-gradient-to-r from-[#1e3a5f] via-[#2a6f97] to-[#2aa3b8] bg-clip-text text-4xl font-extrabold leading-[1.08] tracking-tight text-transparent sm:text-4xl xl:text-[2.75rem]"
+              className="mt-0 bg-gradient-to-r from-[#1e3a5f] via-[#2a6f97] to-[#2aa3b8] bg-clip-text text-4xl font-extrabold leading-[1.08] tracking-tight text-transparent sm:text-4xl xl:text-[2.75rem] hidden lg:block"
             >
               {t.name}
             </motion.h1>
@@ -519,7 +519,7 @@ const Hero = () => {
               variants={fadeVariants(0.45, 14)}
               initial="hidden"
               animate={controls}
-              className="mt-2.5 text-xl font-semibold ptx sm:text-2xl"
+              className="mt-2.5 text-xl font-semibold ptx sm:text-2x hidden lg:block"
             >
               {t.role}
             </motion.p>
