@@ -1,10 +1,39 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
 import { FaGithub, FaExternalLinkAlt, FaBookOpen } from "react-icons/fa";
 import { useLanguage } from "../context/LanguageContext";
+import { setArticleLike } from "../utils/postStats";
 
 const btnBase =
   "inline-flex items-center justify-center gap-2 h-10 px-5 text-sm font-semibold whitespace-nowrap rounded-full transition-all duration-200 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-1";
+
+// Samat varjot ja efektit kuin Studies-korteissa
+const baseCardShadow =
+  "0 16px 38px rgba(29, 41, 71, 0.1), 0 4px 14px rgba(30, 58, 95, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.78)";
+
+const hoverCardShadow =
+  "0 0 26px rgba(99, 102, 241, 0.16), 0 20px 44px rgba(29, 41, 71, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85)";
+
+// Tykätty-tila muistetaan selaimessa samalla avaimella ja arvoilla kuin
+// ProjectDetail.jsx:ssä, joten kortti ja artikkeli pysyvät samassa tilassa.
+const likedKey = (slug) => `liked:${slug}`;
+
+const readLiked = (slug) => {
+  try {
+    return localStorage.getItem(likedKey(slug)) === "1";
+  } catch {
+    return false;
+  }
+};
+
+const writeLiked = (slug, value) => {
+  try {
+    localStorage.setItem(likedKey(slug), value ? "1" : "0");
+  } catch {
+    /* localStorage ei käytössä */
+  }
+};
 
 export default function ProjectCard({
   slug,
@@ -16,106 +45,254 @@ export default function ProjectCard({
   github,
   live,
   badge,
+  stats,
 }) {
   const { lang } = useLanguage();
   const isFi = lang === "fi";
+  const reduceMotion = useReducedMotion();
+  const views = stats?.views ?? 0;
+  const [likes, setLikes] = useState(stats?.likes ?? 0);
+  const [liked, setLiked] = useState(() => (slug ? readLiked(slug) : false));
+  const likeBusy = useRef(false);
 
-  // Erotetaan kuva-alue omaan muuttujaan selkeyden vuoksi.
-  // Lisätty 'group' luokka, jotta hover-efekti toimii kauniisti linkin kanssa.
+  // Päivitetään luku, kun tilastot saapuvat palvelimelta
+  useEffect(() => {
+    setLikes(stats?.likes ?? 0);
+  }, [stats?.likes]);
+
+  const handleLike = async () => {
+    if (!slug || likeBusy.current) return;
+    likeBusy.current = true;
+
+    const next = !liked;
+    const prevLikes = likes;
+
+    // Optimistinen päivitys
+    setLiked(next);
+    writeLiked(slug, next);
+    setLikes((n) => Math.max(0, n + (next ? 1 : -1)));
+
+    const result = await setArticleLike(slug, next);
+    if (typeof result === "number") {
+      setLikes(result);
+    } else {
+      // Epäonnistui: palautetaan edellinen tila
+      setLiked(!next);
+      writeLiked(slug, !next);
+      setLikes(prevLikes);
+    }
+    likeBusy.current = false;
+  };
+
+  const cardRef = useRef(null);
+  const [hovered, setHovered] = useState(false);
+  const [spot, setSpot] = useState({ x: 50, y: 35 });
+
+  const handlePointerMove = (e) => {
+    if (reduceMotion || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const x = Math.max(
+      0,
+      Math.min(100, ((e.clientX - rect.left) / rect.width) * 100),
+    );
+    const y = Math.max(
+      0,
+      Math.min(100, ((e.clientY - rect.top) / rect.height) * 100),
+    );
+    setSpot({ x, y });
+  };
+
+  // Kuva on aina kortin ylhäällä ja samassa kuvasuhteessa,
+  // joten kuvat asettuvat riviin tekstin pituudesta riippumatta.
   const ImageContent = (
-    <div className="relative w-full h-64 overflow-hidden rounded-lg group">
+    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl bg-white/40">
       <img
         src={image}
-        alt="blur background"
-        className="absolute top-0 left-0 w-full h-full object-cover filter blur-xl scale-110"
+        alt=""
         aria-hidden="true"
+        className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl"
       />
       <img
         src={image}
         alt={title}
-        // Vaihdettu hover -> group-hover, jolloin zoomaus aktivoituu linkkiä hoveratessa
-        className="relative w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+        className="relative h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
       />
+      {badge && (
+        <span className="absolute left-3 top-3 z-10 rounded-full border border-white bg-white/90 px-3 py-1 text-xs font-bold uppercase tracking-wider text-sky-700 shadow-md">
+          {badge}
+        </span>
+      )}
     </div>
   );
 
   return (
-    <div className="w-full md:w-1/2 p-4 flex flex-col justify-between">
-      <div>
-        <h2 className="text-center text-xl font-bold mb-2">
-          {title}
-          {badge && (
-            <span className="ptx2 text-2xl text-amber-400"> {badge}</span>
+    <div className="flex h-full w-full">
+      <motion.article
+        ref={cardRef}
+        onPointerMove={handlePointerMove}
+        onHoverStart={() => !reduceMotion && setHovered(true)}
+        onHoverEnd={() => {
+          setHovered(false);
+          setSpot({ x: 50, y: 35 });
+        }}
+        initial={{ boxShadow: baseCardShadow }}
+        animate={{
+          boxShadow:
+            hovered && !reduceMotion ? hoverCardShadow : baseCardShadow,
+        }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        className="card group relative flex w-full flex-col overflow-hidden p-4 backdrop-blur-md"
+      >
+        {/* Hiiren mukana liikkuva valo */}
+        {!reduceMotion && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-500"
+            style={{
+              opacity: hovered ? 0.55 : 0,
+              background: `radial-gradient(460px circle at ${spot.x}% ${spot.y}%, rgba(255, 255, 255, 0.42), rgba(99, 102, 241, 0.16) 42%, transparent 74%)`,
+            }}
+          />
+        )}
+
+        <div className="relative z-10 flex h-full flex-1 flex-col">
+          {slug && hasArticle ? (
+            <Link
+              to={`/blog/${slug}`}
+              state={{ from: "/#projects" }}
+              className="block cursor-pointer"
+            >
+              {ImageContent}
+            </Link>
+          ) : (
+            ImageContent
           )}
-        </h2>
 
-        {/* Tech Stack Tags */}
-        {tags.length > 0 && (
-          <div className="flex flex-wrap justify-center gap-1.5 mb-4">
-            {tags.map((tag) => (
-              <span
-                key={tag}
-                className="text-xs bg-slate-800 text-slate-200 border border-slate-700 px-2.5 py-0.5 rounded-full font-medium"
-              >
-                {tag}
-              </span>
-            ))}
+          {/* Sisältö: painikkeet pysyvät aina kortin alareunassa (mt-auto) */}
+          <div className="flex flex-1 flex-col px-2 pb-2 pt-5">
+            <div className="flex items-start justify-between gap-3">
+              <h2 className="text-xl font-bold leading-snug ptx">{title}</h2>
+
+              {/* Katselu- ja tykkäysmäärät (vain projekteille, joilla on artikkeli) */}
+              {slug && hasArticle && (
+                <div className="inline-flex shrink-0 items-center gap-2">
+                  <span
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white bg-white/90 px-3 py-1 text-sm font-semibold text-slate-700 shadow-sm"
+                    title={`${views} ${isFi ? "katselukertaa" : "views"}`}
+                  >
+                    <svg
+                      className="h-4 w-4 text-sky-600"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      aria-hidden="true"
+                    >
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <span>{views}</span>
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={handleLike}
+                    aria-pressed={liked}
+                    aria-label={
+                      isFi
+                        ? liked
+                          ? "Poista tykkäys"
+                          : "Tykkää artikkelista"
+                        : liked
+                          ? "Unlike article"
+                          : "Like article"
+                    }
+                    title={
+                      isFi
+                        ? liked
+                          ? "Poista tykkäys"
+                          : "Tykkää artikkelista"
+                        : liked
+                          ? "Unlike article"
+                          : "Like article"
+                    }
+                    className={`inline-flex items-center gap-1.5 rounded-full border border-white bg-white/90 px-3 py-1 text-sm font-semibold text-slate-700 shadow-sm transition duration-200 hover:bg-white active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300`}
+                  >
+                    <svg
+                      className={`h-4 w-4 text-red-500 transition-transform duration-200 ${
+                        liked ? "scale-110" : ""
+                      }`}
+                      viewBox="0 0 24 24"
+                      fill={liked ? "currentColor" : "none"}
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      aria-hidden="true"
+                    >
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                    </svg>
+                    <span>{likes}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <p className="mt-2 text-base font-medium leading-relaxed ptx opacity-80">
+              {description}
+            </p>
+
+            {tags.length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full border border-white bg-white/60 px-2.5 py-0.5 text-xs font-semibold text-slate-700"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <div className="mt-auto flex flex-wrap items-center gap-3 pt-6">
+              {live && (
+                <a
+                  href={live}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${btnBase} bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/30 hover:brightness-110`}
+                >
+                  <span>Demo</span>
+                  <FaExternalLinkAlt className="text-[11px]" />
+                </a>
+              )}
+
+              {slug && hasArticle && (
+                <Link
+                  to={`/blog/${slug}`}
+                  state={{ from: "/#projects" }}
+                  className={`${btnBase} border border-slate-200 bg-white/90 text-slate-800 shadow-sm hover:border-slate-300 hover:bg-white hover:shadow-md`}
+                >
+                  <FaBookOpen className="text-sm text-purple-600" />
+                  <span>Case Study</span>
+                </Link>
+              )}
+
+              {github && (
+                <a
+                  href={github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${btnBase} bg-slate-500 text-white shadow-md shadow-slate-500/30 hover:bg-slate-600`}
+                >
+                  <FaGithub className="text-base" />
+                  <span>{isFi ? "Koodi" : "Code"}</span>
+                </a>
+              )}
+            </div>
           </div>
-        )}
-
-        {/* TÄSSÄ UUSI LOGIIKKA: Jos hasArticle on true, kääritään kuva Link-komponenttiin */}
-        {slug && hasArticle ? (
-          <Link
-            to={`/blog/${slug}`}
-            state={{ from: "/#projects" }}
-            className="block cursor-pointer"
-          >
-            {ImageContent}
-          </Link>
-        ) : (
-          ImageContent
-        )}
-
-        <p className="text-center mt-4 font-semibold text-lg">{description}</p>
-      </div>
-
-      {/* Painikkeet: Demo = ensisijainen, Case Study = valkoinen, Koodi = harmaa */}
-      <div className="flex justify-center items-stretch mt-6 flex-wrap gap-3">
-        {live && (
-          <a
-            href={live}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${btnBase} bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/30 hover:brightness-110`}
-          >
-            <span>Demo</span>
-            <FaExternalLinkAlt className="text-[11px]" />
-          </a>
-        )}
-
-        {slug && hasArticle && (
-          <Link
-            to={`/blog/${slug}`}
-            state={{ from: "/#projects" }}
-            className={`${btnBase} bg-white/90 text-slate-800 border border-slate-200 shadow-sm hover:bg-white hover:border-slate-300 hover:shadow-md`}
-          >
-            <FaBookOpen className="text-sm text-purple-600" />
-            <span>Case Study</span>
-          </Link>
-        )}
-
-        {github && (
-          <a
-            href={github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${btnBase} bg-slate-500 text-white shadow-md shadow-slate-500/30 hover:bg-slate-600`}
-          >
-            <FaGithub className="text-base" />
-            <span>{isFi ? "Koodi" : "Code"}</span>
-          </a>
-        )}
-      </div>
+        </div>
+      </motion.article>
     </div>
   );
 }
