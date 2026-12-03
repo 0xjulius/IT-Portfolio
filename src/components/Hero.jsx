@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { motion, useAnimationControls, useReducedMotion } from "framer-motion";
 import { Link as ScrollLink } from "react-scroll";
-import heropic from "../images/omakuva-edit-2.png";
+import heropic from "../images/omakuva-edit-2.webp";
 import {
   FaLinkedin,
   FaGithub,
@@ -518,7 +518,7 @@ const Hero = () => {
   return (
     <section
       id="home"
-      className="home relative isolate overflow-hidden pt-0 lg:pt-48"
+      className="home relative isolate overflow-hidden -mt-[40px] md:pt-12 lg:pt-48"
     >
       <div className="flex flex-col lg:grid lg:grid-cols-[1.05fr_1fr] lg:items-end lg:gap-y-0">
         {/* Boksi: mobiilissa stripin alla (order-3), työpöydällä vasemmalla (lg:order-1) */}

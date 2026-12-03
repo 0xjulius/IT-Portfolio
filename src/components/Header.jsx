@@ -20,7 +20,7 @@ function Header() {
   const t = headerContent[lang] || headerContent.fi;
 
   return (
-    <div className="relative text-black top-10 lg:pt-10 mt-20 lg:mt-5 lg:hidden">
+    <div className="relative text-black top-10 lg:pt-10 mt-20 lg:hidden">
       <div className="fixed top-4 left-4 z-50">
         <LanguageToggle />
       </div>

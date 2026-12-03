@@ -19,9 +19,9 @@ import project12 from "../images/project12.png";
 import project from "../images/project-main.png";
 import project19 from "../images/project19.png";
 import project20 from "../images/project20.png";
-import project21 from "../images/project21.png";
+import project21 from "../images/project21.webp";
 import project22 from "../images/project22.png";
-import project23 from "../images/project23.png";
+import project23 from "../images/project23.webp";
 import project24 from "../images/project24.png";
 import project25 from "../images/ai-agent.jpg";
 

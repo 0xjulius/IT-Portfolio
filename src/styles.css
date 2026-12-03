@@ -5,35 +5,41 @@
 
 /* styles.css */
 
-/* Global Styles */
-body {
-  font-family: "Rajdhani";
-  overflow-x: clip;
-  background-image: linear-gradient(
-    to right,
-    #ffffff,
-    #f8f7ff,
-    #eff0ff,
-    #e4e9ff,
-    #d8e3ff,
-    #cbe3ff,
-    #bce3ff,
-    #ace3ff,
-    #97e9ff,
-    #81f0ff,
-    #6cf6fc,
-    #5ffbf1
-  );
-  color: #fff;
+@layer base {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  body {
+    font-family: "Rajdhani", sans-serif;
+    background-image: linear-gradient(
+      to right,
+      #ffffff,
+      #f8f7ff,
+      #eff0ff,
+      #e4e9ff,
+      #d8e3ff,
+      #cbe3ff,
+      #bce3ff,
+      #ace3ff,
+      #97e9ff,
+      #81f0ff,
+      #6cf6fc,
+      #5ffbf1
+    );
+    color: #fff;
+  }
 }
 
 .h1 {
-  font-family: "Orbitron";
+  font-family: "Orbitron", sans-serif;
 }
 
 .h2,
 h3 {
-  font-family: "Rajdhani";
+  font-family: "Rajdhani", sans-serif;
 }
 
 .text-gradient {
@@ -121,7 +127,6 @@ h3 {
     border-color 500ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-
 
 .footer {
   background: #1d2a47;
