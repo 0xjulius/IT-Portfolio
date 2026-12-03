@@ -474,6 +474,9 @@ const Hero = () => {
   const t = content[lang] || content.fi;
   const reduce = useReducedMotion();
   const controls = useAnimationControls();
+  const cardRef = useRef(null);
+  const [cardHovered, setCardHovered] = useState(false);
+  const [spot, setSpot] = useState({ x: 50, y: 35 });
 
   useEffect(() => {
     if (reduce) {
@@ -497,95 +500,154 @@ const Hero = () => {
     };
   }, [controls, reduce]);
 
+  const handleCardPointerMove = (e) => {
+    if (reduce || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const x = Math.max(
+      0,
+      Math.min(100, ((e.clientX - rect.left) / rect.width) * 100),
+    );
+    const y = Math.max(
+      0,
+      Math.min(100, ((e.clientY - rect.top) / rect.height) * 100),
+    );
+    setSpot({ x, y });
+  };
+
   return (
     <section
       id="home"
-      className="home relative isolate overflow-hidden pt-4 lg:pt-48"
+      className="home relative isolate overflow-hidden pt-0 lg:pt-48"
     >
       <div className="flex flex-col lg:grid lg:grid-cols-[1.05fr_1fr] lg:items-end lg:gap-y-0">
         {/* Boksi: mobiilissa stripin alla (order-3), työpöydällä vasemmalla (lg:order-1) */}
         <div className="order-3 mx-auto w-full max-w-7xl px-5 pt-6 sm:px-8 lg:order-1 lg:mx-0 lg:max-w-none lg:self-center lg:py-0 lg:pl-[max(1.25rem,calc((100vw-80rem)/2+1.25rem))] lg:pr-4 xl:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]">
-          <div className="card relative z-10 px-6 py-8 text-center backdrop-blur-md sm:px-9 sm:py-9 lg:text-left">
-            <motion.h1
-              variants={fadeVariants(0.1, 16)}
-              initial="hidden"
-              animate={controls}
-              className="mt-0 bg-gradient-to-r from-[#1e3a5f] via-[#2a6f97] to-[#2aa3b8] bg-clip-text text-4xl font-extrabold leading-[1.08] tracking-tight text-transparent sm:text-4xl xl:text-[2.75rem] hidden lg:block"
-            >
-              {t.name}
-            </motion.h1>
+          <motion.div
+            ref={cardRef}
+            onPointerMove={handleCardPointerMove}
+            onHoverStart={() => !reduce && setCardHovered(true)}
+            onHoverEnd={() => {
+              setCardHovered(false);
+              setSpot({ x: 50, y: 35 });
+            }}
+            animate={
+              reduce
+                ? undefined
+                : cardHovered
+                  ? {
+                      y: -2,
+                      rotateX: ((50 - spot.y) / 50) * 2.5,
+                      rotateY: ((spot.x - 50) / 50) * 2.5,
+                      boxShadow:
+                        "0 0 24px rgba(99, 102, 241, 0.14), 0 18px 42px rgba(29, 41, 71, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8)",
+                    }
+                  : {
+                      y: 0,
+                      rotateX: 0,
+                      rotateY: 0,
+                      boxShadow:
+                        "0 12px 32px rgba(29, 41, 71, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.72)",
+                    }
+            }
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformPerspective: 1000 }}
+            className="card group relative z-10 overflow-hidden px-6 py-8 text-center backdrop-blur-md sm:px-9 sm:py-9 lg:text-left"
+          >
+            {/* Kursoria seuraava hehku */}
+            {!reduce && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-500"
+                style={{
+                  opacity: cardHovered ? 0.55 : 0,
+                  background: `radial-gradient(460px circle at ${spot.x}% ${spot.y}%, rgba(255, 255, 255, 0.42), rgba(99, 102, 241, 0.16) 42%, transparent 74%)`,
+                }}
+              />
+            )}
 
-            <motion.p
-              variants={fadeVariants(0.45, 14)}
-              initial="hidden"
-              animate={controls}
-              className="mt-2.5 text-xl font-semibold ptx sm:text-2x hidden lg:block"
-            >
-              {t.role}
-            </motion.p>
-
-            <motion.p
-              variants={fadeVariants(0.8, 14)}
-              initial="hidden"
-              animate={controls}
-              className="mx-auto mt-5 max-w-lg text-[1.05rem] leading-relaxed ptx opacity-90 sm:text-lg lg:mx-0"
-            >
-              {t.intro}
-            </motion.p>
-
-            <motion.p
-              variants={fadeVariants(1.1, 14)}
-              initial="hidden"
-              animate={controls}
-              className="mx-auto mt-3 max-w-lg text-[1.05rem] leading-relaxed ptx opacity-85 sm:text-lg lg:mx-0"
-            >
-              {t.intro2}
-            </motion.p>
-
-            <motion.p
-              variants={fadeVariants(1.35, 14)}
-              initial="hidden"
-              animate={controls}
-              className="mx-auto mt-3 max-w-lg text-[1.05rem] font-medium leading-relaxed ptx opacity-90 sm:text-lg lg:mx-0"
-            >
-              {t.outro}
-            </motion.p>
-
-            <motion.div
-              variants={fadeVariants(1.6, 14)}
-              initial="hidden"
-              animate={controls}
-              className="mt-7 flex flex-wrap items-center justify-center gap-3 lg:justify-start"
-            >
-              <ScrollLink
-                to="projects"
-                smooth={true}
-                duration={500}
-                className="group inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-white bg-gradient-to-r from-[#c4dbff] via-[#d3d0ff] to-[#a6f0ff] px-6 py-3 text-sm font-semibold text-[#1d2947] shadow-lg shadow-indigo-500/15 transition duration-300 hover:scale-105 hover:shadow-indigo-500/30 sm:text-base"
+            <div className="relative z-10">
+              <motion.h1
+                variants={fadeVariants(0.1, 16)}
+                initial="hidden"
+                animate={controls}
+                className="mt-0 hidden bg-gradient-to-r from-[#1e3a5f] via-[#2a6f97] to-[#2aa3b8] bg-clip-text text-4xl font-extrabold leading-[1.08] tracking-tight text-transparent sm:text-4xl xl:text-[2.75rem] lg:block"
               >
-                {t.projectsBtn}
-                <FaArrowRight className="text-xs transition-transform duration-300 group-hover:translate-x-1" />
-              </ScrollLink>
-              <a
-                href="https://www.linkedin.com/in/juliusaalto"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn"
-                className={`${iconBtn} hover:bg-[#0A66C2]`}
+                {t.name}
+              </motion.h1>
+
+              <motion.p
+                variants={fadeVariants(0.45, 14)}
+                initial="hidden"
+                animate={controls}
+                className="mt-2.5 hidden text-xl font-semibold ptx sm:text-2xl lg:block"
               >
-                <FaLinkedin />
-              </a>
-              <a
-                href="https://github.com/0xjulius"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub"
-                className={`${iconBtn} hover:bg-[#24292f]`}
+                {t.role}
+              </motion.p>
+
+              <motion.p
+                variants={fadeVariants(0.8, 14)}
+                initial="hidden"
+                animate={controls}
+                className="mx-auto mt-5 max-w-lg text-[1.05rem] leading-relaxed ptx opacity-90 sm:text-lg lg:mx-0"
               >
-                <FaGithub />
-              </a>
-            </motion.div>
-          </div>
+                {t.intro}
+              </motion.p>
+
+              <motion.p
+                variants={fadeVariants(1.1, 14)}
+                initial="hidden"
+                animate={controls}
+                className="mx-auto mt-3 max-w-lg text-[1.05rem] leading-relaxed ptx opacity-85 sm:text-lg lg:mx-0"
+              >
+                {t.intro2}
+              </motion.p>
+
+              <motion.p
+                variants={fadeVariants(1.35, 14)}
+                initial="hidden"
+                animate={controls}
+                className="mx-auto mt-3 max-w-lg text-[1.05rem] font-medium leading-relaxed ptx opacity-90 sm:text-lg lg:mx-0"
+              >
+                {t.outro}
+              </motion.p>
+
+              <motion.div
+                variants={fadeVariants(1.6, 14)}
+                initial="hidden"
+                animate={controls}
+                className="mt-7 flex flex-wrap items-center justify-center gap-3 lg:justify-start"
+              >
+                <ScrollLink
+                  to="projects"
+                  smooth={true}
+                  duration={500}
+                  className="group/btn inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-white bg-gradient-to-r from-[#c4dbff] via-[#d3d0ff] to-[#a6f0ff] px-6 py-3 text-sm font-semibold text-[#1d2947] shadow-lg shadow-indigo-500/15 transition duration-300 hover:scale-105 hover:shadow-indigo-500/30 sm:text-base"
+                >
+                  {t.projectsBtn}
+                  <FaArrowRight className="text-xs transition-transform duration-300 group-hover/btn:translate-x-1" />
+                </ScrollLink>
+                <a
+                  href="https://www.linkedin.com/in/juliusaalto"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                  className={`${iconBtn} hover:bg-[#0A66C2]`}
+                >
+                  <FaLinkedin />
+                </a>
+                <a
+                  href="https://github.com/0xjulius"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub"
+                  className={`${iconBtn} hover:bg-[#24292f]`}
+                >
+                  <FaGithub />
+                </a>
+              </motion.div>
+            </div>
+          </motion.div>
         </div>
 
         {/* Kuva: mobiilissa ensimmäisenä (order-1), työpöydällä oikealla ja kiinni stripissä (lg:order-2) */}

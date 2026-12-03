@@ -32,6 +32,9 @@ const navItems = [
   { id: "blog", key: "blog", type: "link", to: "/blog" },
 ];
 
+const desktopNavItemClass =
+  "font-semibold text-md sm:text-base xl:text-xl ptx py-1.5 px-4 rounded-full border border-transparent transition-all duration-300 ease-out cursor-pointer hover:scale-[1.03] hover:text-[1.06rem] xl:hover:text-[1.32rem] hover:text-[#16274d] hover:bg-gradient-to-r hover:from-[#c4dbff]/85 hover:via-[#d3d0ff]/85 hover:to-[#a6f0ff]/85 hover:border-white/80 hover:shadow-[0_0_16px_rgba(99,102,241,0.22)]";
+
 const Navbar = () => {
   const [nav, setNav] = useState(false);
   const { lang } = useLanguage();
@@ -66,14 +69,11 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="absolute top-6 sm:top-8 right-4 lg:right-12 z-50 flex items-center justify-end w-full px-4 text-base xl:text-xl">
+    <nav className="nav absolute top-6 sm:top-8 right-4 lg:right-12 z-50 flex items-center justify-end w-full px-4 text-base xl:text-xl">
       {/* Desktop Navigation */}
-      <ul className="hidden lg:flex items-center gap-1 px-6 py-2 card rounded-full shadow-lg whitespace-nowrap">
+      <ul className="hidden lg:flex items-center gap-1.5 px-6 py-2 card rounded-full shadow-lg whitespace-nowrap">
         {navItems.map((item) => (
-          <li
-            key={item.id}
-            className="font-semibold text-md sm:text-base ptx hover:text-purple-700 py-1.5 px-4 rounded-full transition-all duration-200 hover:bg-slate-900/5 cursor-pointer"
-          >
+          <li key={item.id} className={desktopNavItemClass}>
             {item.type === "link" ? (
               <RouterLink
                 to={item.to}
@@ -135,7 +135,7 @@ const Navbar = () => {
                   <RouterLink
                     to={item.to}
                     onClick={() => setNav(false)}
-                    className="cursor-pointer block py-3 px-6 rounded-xl hover:bg-white/10 hover:text-cyan-400 transition-all duration-200"
+                    className="cursor-pointer block py-3 px-6 rounded-xl hover:bg-indigo-500/20 hover:text-cyan-300 transition-all duration-200"
                   >
                     {t[item.key]}
                   </RouterLink>
@@ -145,14 +145,14 @@ const Navbar = () => {
                     smooth={true}
                     duration={500}
                     onClick={() => setNav(false)}
-                    className="cursor-pointer block py-3 px-6 rounded-xl hover:bg-white/10 hover:text-cyan-400 transition-all duration-200"
+                    className="cursor-pointer block py-3 px-6 rounded-xl hover:bg-indigo-500/20 hover:text-cyan-300 transition-all duration-200"
                   >
                     {t[item.key]}
                   </ScrollLink>
                 ) : (
                   <button
                     onClick={() => handleNavClick(item.id)}
-                    className="cursor-pointer block w-full py-3 px-6 rounded-xl hover:bg-white/10 hover:text-cyan-400 transition-all duration-200 text-center"
+                    className="cursor-pointer block w-full py-3 px-6 rounded-xl hover:bg-indigo-500/20 hover:text-cyan-300 transition-all duration-200 text-center"
                   >
                     {t[item.key]}
                   </button>
