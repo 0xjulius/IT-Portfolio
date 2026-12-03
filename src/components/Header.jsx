@@ -31,7 +31,7 @@ function Header() {
               <img
                 src={logo}
                 alt="logo"
-                className="h-auto mx-auto w-[250px] lg:mb-0"
+                className="h-auto mx-auto w-[250px] lg:mb-0 hidden"
               />
             </div>
             <span className="text-gradient">JULIUS AALTO.</span>
