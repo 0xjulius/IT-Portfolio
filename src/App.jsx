@@ -12,8 +12,7 @@ import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { LanguageProvider } from "./context/LanguageContext.jsx";
 import LanguageToggle from "./components/LanguageToggle.jsx"; // <-- Tuodaan kielinappi
-import Header from "./components/Header.jsx";
-import Home from "./components/Home.jsx";
+import Hero from "./components/Hero.jsx";
 import Navbar from "./components/Navbar.jsx";
 import Footer from "./components/Footer.jsx";
 import Studies from "./components/Studies.jsx";
@@ -89,8 +88,7 @@ function PortfolioHome() {
 
   return (
     <>
-      <Header />
-      <Home />
+      <Hero />
       <Navbar />
       <Technologies />
       <main>
