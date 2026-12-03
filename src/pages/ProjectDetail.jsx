@@ -354,122 +354,197 @@ export default function ProjectDetail() {
 
   // Poimitaan H2/H3-otsikot: ankkurit sisällysluetteloa varten.
   // Koodilohkojen sisällä olevia #-rivejä ei lasketa otsikoiksi.
- const { tocItems, idByLine } = useMemo(() => {
-   const items = [];
-   const ids = {};
-   const used = {};
-   let inFence = false;
+  const { tocItems, idByLine } = useMemo(() => {
+    const items = [];
+    const ids = {};
+    const used = {};
+    let inFence = false;
 
-   content.split(/\r?\n/).forEach((line, i) => {
-     if (/^\s*(```|~~~)/.test(line)) {
-       inFence = !inFence;
-       return;
-     }
-     if (inFence) return;
+    content.split(/\r?\n/).forEach((line, i) => {
+      if (/^\s*(```|~~~)/.test(line)) {
+        inFence = !inFence;
+        return;
+      }
+      if (inFence) return;
 
-     const m = /^(#{2,3})\s+(.+?)\s*#*\s*$/.exec(line);
-     if (!m) return;
+      const m = /^(#{2,3})\s+(.+?)\s*#*\s*$/.exec(line);
+      if (!m) return;
 
-     const text = m[2]
-       .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-       .replace(/[`*_]/g, "")
-       .trim();
-     const base = slugify(text) || "osio";
-     used[base] = (used[base] || 0) + 1;
-     const id = used[base] > 1 ? `${base}-${used[base]}` : base;
+      const text = m[2]
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+        .replace(/[`*_]/g, "")
+        .trim();
+      const base = slugify(text) || "osio";
+      used[base] = (used[base] || 0) + 1;
+      const id = used[base] > 1 ? `${base}-${used[base]}` : base;
 
-     ids[i + 1] = id; // react-markdownin rivinumerot alkavat 1:stä
-     if (m[1].length === 2) items.push({ id, text });
-   });
+      ids[i + 1] = id; // react-markdownin rivinumerot alkavat 1:stä
+      if (m[1].length === 2) items.push({ id, text });
+    });
 
-   return { tocItems: items, idByLine: ids };
- }, [content]);
+    return { tocItems: items, idByLine: ids };
+  }, [content]);
 
- useEffect(() => {
-   if (loading || !routerLocation.hash) return;
+  useEffect(() => {
+    if (loading || !routerLocation.hash) return;
 
-   const targetId = decodeURIComponent(routerLocation.hash.slice(1));
-   const timer = window.setTimeout(() => {
-     const el = document.getElementById(targetId);
-     if (el) {
-       el.scrollIntoView({ behavior: "smooth", block: "start" });
-     }
-   }, 50);
+    const targetId = decodeURIComponent(routerLocation.hash.slice(1));
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }, 50);
 
-   return () => window.clearTimeout(timer);
- }, [loading, routerLocation.hash, idByLine]);
+    return () => window.clearTimeout(timer);
+  }, [loading, routerLocation.hash, idByLine]);
 
- const readingMinutes = useMemo(() => {
-   if (missing || !content.trim()) return null;
-   const words = content.trim().split(/\s+/).length;
-   return Math.max(1, Math.ceil(words / 200));
- }, [content, missing]);
-  
+  const readingMinutes = useMemo(() => {
+    if (missing || !content.trim()) return null;
+    const words = content.trim().split(/\s+/).length;
+    return Math.max(1, Math.ceil(words / 200));
+  }, [content, missing]);
+
+  // Desktop: kelluva sisällys vasemmalle, kun sivun oma sisällysluettelo on
+  // vieritetty ohi. Korostaa samalla sen osion, jota luetaan juuri nyt.
+  const inlineTocRef = useRef(null);
+  const articleRef = useRef(null);
+  const [wideEnough, setWideEnough] = useState(false);
+  const [stickyVisible, setStickyVisible] = useState(false);
+  const [activeTocId, setActiveTocId] = useState(null);
+
+  // Tilaa vasemmalle on vain riittävän leveällä näytöllä
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1400px)");
+    const onChange = () => setWideEnough(mq.matches);
+    onChange();
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!wideEnough || loading || missing || tocItems.length < 3) {
+      setStickyVisible(false);
+      return;
+    }
+
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const toc = inlineTocRef.current;
+      const article = articleRef.current;
+      if (!toc || !article) {
+        setStickyVisible(false);
+        return;
+      }
+
+      // Näkyviin, kun sivun oma sisällys on ohitettu ja artikkeli vielä jatkuu
+      const tocBottom = toc.getBoundingClientRect().bottom;
+      const articleBottom = article.getBoundingClientRect().bottom;
+      setStickyVisible(tocBottom < 0 && articleBottom > 240);
+
+      // Aktiivinen osio: viimeinen otsikko, joka on ohittanut ruudun yläosan
+      let current = tocItems[0]?.id ?? null;
+      for (const item of tocItems) {
+        const el = document.getElementById(item.id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= 140) current = item.id;
+        else break;
+      }
+      setActiveTocId(current);
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [wideEnough, loading, missing, tocItems, content]);
+
+  const handleTocClick = (e, id) => {
+    e.preventDefault();
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    // Päivitetään osoite ilman uutta historiamerkintää (säilytetään reitittimen tila)
+    window.history.replaceState(window.history.state, "", `#${id}`);
+  };
+
   // Markdown-komponentit: ankkurit otsikoille, klikattavat kuvat, vierittyvät taulukot ja lähdeviitteiden pehmeä vieritys
-const mdComponents = useMemo(() => {
-  const heading =
-    (Tag) =>
-    ({ node, children }) => (
-      <Tag className="scroll-mt-24" id={idByLine[node?.position?.start?.line]}>
-        {children}
-      </Tag>
-    );
-  return {
-    h2: heading("h2"),
-    h3: heading("h3"),
-    img: ({ node, src, alt, className = "", ...props }) => {
-      if (!src) return null;
-      return (
-        <img
-          src={src}
-          alt={alt || ""}
-          loading="lazy"
-          onClick={() => openLightbox({ src, alt: alt || "" })}
-          title={t.zoomHint}
-          className={`cursor-zoom-in rounded-xl border border-slate-200 shadow-sm transition-transform duration-200 hover:scale-[1.01] ${className}`}
-          {...props}
-        />
+  const mdComponents = useMemo(() => {
+    const heading =
+      (Tag) =>
+      ({ node, children }) => (
+        <Tag
+          className="scroll-mt-24"
+          id={idByLine[node?.position?.start?.line]}
+        >
+          {children}
+        </Tag>
       );
-    },
-    table: ({ node, ...props }) => (
-      <div className="overflow-x-auto my-8">
-        <table {...props} />
-      </div>
-    ),
-    // Lähdeviitteet (#ref-n / #cite-n): vieritä pehmeästi ja korosta kohde hetkeksi
-    a: ({ node, href, children, ...props }) => {
-      const isCitation =
-        href?.startsWith("#ref-") || href?.startsWith("#cite-");
-      if (!isCitation) {
+    return {
+      h2: heading("h2"),
+      h3: heading("h3"),
+      img: ({ node, src, alt, className = "", ...props }) => {
+        if (!src) return null;
         return (
-          <a href={href} {...props}>
+          <img
+            src={src}
+            alt={alt || ""}
+            loading="lazy"
+            onClick={() => openLightbox({ src, alt: alt || "" })}
+            title={t.zoomHint}
+            className={`cursor-zoom-in rounded-xl border border-slate-200 shadow-sm transition-transform duration-200 hover:scale-[1.01] ${className}`}
+            {...props}
+          />
+        );
+      },
+      table: ({ node, ...props }) => (
+        <div className="overflow-x-auto my-8">
+          <table {...props} />
+        </div>
+      ),
+      // Lähdeviitteet (#ref-n / #cite-n): vieritä pehmeästi ja korosta kohde hetkeksi
+      a: ({ node, href, children, ...props }) => {
+        const isCitation =
+          href?.startsWith("#ref-") || href?.startsWith("#cite-");
+        if (!isCitation) {
+          return (
+            <a href={href} {...props}>
+              {children}
+            </a>
+          );
+        }
+        return (
+          <a
+            href={href}
+            {...props}
+            onClick={(e) => {
+              const target = document.getElementById(href.slice(1));
+              if (!target) return;
+              e.preventDefault();
+              target.scrollIntoView({ behavior: "smooth", block: "center" });
+              target.classList.add("bg-amber-100");
+              window.setTimeout(
+                () => target.classList.remove("bg-amber-100"),
+                1600,
+              );
+            }}
+          >
             {children}
           </a>
         );
-      }
-      return (
-        <a
-          href={href}
-          {...props}
-          onClick={(e) => {
-            const target = document.getElementById(href.slice(1));
-            if (!target) return;
-            e.preventDefault();
-            target.scrollIntoView({ behavior: "smooth", block: "center" });
-            target.classList.add("bg-amber-100");
-            window.setTimeout(
-              () => target.classList.remove("bg-amber-100"),
-              1600,
-            );
-          }}
-        >
-          {children}
-        </a>
-      );
-    },
-  };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-}, [idByLine, t.zoomHint]);
+      },
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idByLine, t.zoomHint]);
 
   // SEO: title, description, Open Graph ja BlogPosting-JSON-LD ilman lisäkirjastoja
   useEffect(() => {
@@ -528,7 +603,8 @@ const mdComponents = useMemo(() => {
       image: imageUrl || undefined,
       author: {
         "@type": "Person",
-        "@id": "[https://juliusaalto.com/#person](https://juliusaalto.com/#person)",
+        "@id":
+          "[https://juliusaalto.com/#person](https://juliusaalto.com/#person)",
         name: AUTHOR,
         url: "[https://juliusaalto.com/](https://juliusaalto.com/)",
       },
@@ -557,7 +633,10 @@ const mdComponents = useMemo(() => {
     return (
       <div className="container mx-auto py-20 text-center text-slate-800">
         <h1 className="text-2xl font-bold">{t.notFoundTitle}</h1>
-        <Link className="text-purple-600 underline mt-4 inline-block font-medium" to="/#projects">
+        <Link
+          className="text-purple-600 underline mt-4 inline-block font-medium"
+          to="/#projects"
+        >
           {t.notFoundBack}
         </Link>
       </div>
@@ -742,11 +821,55 @@ const mdComponents = useMemo(() => {
           )}
         </div>
 
+        {/* Kelluva sisällys (vain leveillä näytöillä): ilmestyy, kun sivun oma sisällys on ohitettu */}
+        {wideEnough && !loading && !missing && tocItems.length >= 3 && (
+          <nav
+            aria-label={t.contents}
+            aria-hidden={!stickyVisible}
+            style={{
+              right: "calc(50% + 28rem + 2.5rem)",
+              width: "min(16rem, calc(50vw - 28rem - 4.5rem))",
+            }}
+            className={`fixed top-28 z-30 max-h-[calc(100vh-9rem)] overflow-y-auto transition-all duration-300 ${
+              stickyVisible
+                ? "translate-x-0 opacity-100"
+                : "pointer-events-none -translate-x-2 opacity-0"
+            }`}
+          >
+            <p className="mb-3 text-sm font-extrabold uppercase tracking-wide text-slate-600">
+              {t.contents}
+            </p>
+            <ul className="border-l border-slate-200">
+              {tocItems.map((item) => {
+                const active = item.id === activeTocId;
+                return (
+                  <li key={item.id}>
+                    <a
+                      href={`#${item.id}`}
+                      onClick={(e) => handleTocClick(e, item.id)}
+                      tabIndex={stickyVisible ? 0 : -1}
+                      aria-current={active ? "location" : undefined}
+                      className={`-ml-px block border-l-2 py-2 pl-4 pr-2 text-[15px] leading-snug transition-colors ${
+                        active
+                          ? "border-purple-600 font-semibold text-purple-700"
+                          : "border-transparent font-medium text-slate-600 hover:border-slate-300 hover:text-slate-900"
+                      }`}
+                    >
+                      {item.text}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        )}
+
         {/* Tekstipalsta: kapeampi, jotta rivinpituus pysyy luettavana */}
         <div className="max-w-4xl mx-auto">
           {/* Sisällysluettelo */}
           {!loading && !missing && tocItems.length >= 3 && (
             <nav
+              ref={inlineTocRef}
               aria-label={t.contents}
               className="mb-10 rounded-xl border border-slate-200 bg-slate-50 px-5 py-4"
             >
@@ -776,6 +899,7 @@ const mdComponents = useMemo(() => {
             </div>
           ) : (
             <article
+              ref={articleRef}
               className="prose prose-slate max-w-none font-serif
                 prose-h1:hidden
                 prose-h2:font-sans prose-h2:text-2xl sm:prose-h2:text-3xl prose-h2:font-extrabold prose-h2:text-slate-900 prose-h2:border-b prose-h2:border-slate-200 prose-h2:pb-3 prose-h2:mt-10 prose-h2:mb-4
