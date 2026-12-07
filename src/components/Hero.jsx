@@ -32,7 +32,7 @@ const content = {
   fi: {
     focus: ["IT-ratkaisut", "Web-kehitys", "Tietoturva"],
     name: "Julius Aalto · IT-Portfolio",
-    role: "Ohjelmisto- ja web-kehittäjä",
+    role: "IT-asiantuntija | Web-kehitys & tietoturva",
     intro:
       "Olen kiinnostunut rakentamaan käytännönläheisiä IT-ratkaisuja, joista on yrityksille aitoa hyötyä. Vahvuuksiani ovat web-kehitys, IT-tuki ja tietoturva.",
     intro2:
@@ -44,7 +44,7 @@ const content = {
   en: {
     focus: ["IT Solutions", "Web Development", "Cybersecurity"],
     name: "Julius Aalto · IT-Portfolio",
-    role: "Software & Web Developer",
+    role: "IT Specialist | Web Development & Cybersecurity",
     intro:
       "I'm interested in building practical IT solutions that bring real value to businesses. My strengths are web development, IT support and cybersecurity.",
     intro2:
