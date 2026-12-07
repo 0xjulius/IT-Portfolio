@@ -245,7 +245,7 @@ function ProjectsNew() {
   const { lang } = useLanguage();
   const isFi = lang === "fi";
   const [statsBySlug, setStatsBySlug] = useState({});
-  const [columns, setColumns] = useState(2);
+  const [columns, setColumns] = useState(3);
   const [sortBy, setSortBy] = useState("newest");
   const [isTransitioning, setIsTransitioning] = useState(false);
   const transitionTimerRef = useRef(null);
