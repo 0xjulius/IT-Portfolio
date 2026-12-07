@@ -327,7 +327,7 @@ function ProjectsNew() {
 
   const gridColsClass =
     columns === 1
-      ? "grid-cols-1 max-w-4xl"
+      ? "grid-cols-1 max-w-5xl"
       : columns === 3
         ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 max-w-8xl"
         : "grid-cols-1 md:grid-cols-2 max-w-8xl md:[&>*:last-child:nth-child(odd)]:col-span-2 md:[&>*:last-child:nth-child(odd)]:w-[calc(50%-0.75rem)] md:[&>*:last-child:nth-child(odd)]:justify-self-center";
