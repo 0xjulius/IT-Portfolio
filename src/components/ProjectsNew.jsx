@@ -305,8 +305,8 @@ function ProjectsNew() {
         const da = getProjectDateValue(a.project);
         const db = getProjectDateValue(b.project);
         if (da !== null && db !== null && db !== da) return db - da;
-        if (da === null && db !== null) return -1;
-        if (da !== null && db === null) return 1;
+        if (da === null && db !== null) return 1;
+        if (da !== null && db === null) return -1;
       }
       return a.index - b.index;
     });
