@@ -30,7 +30,6 @@ export const awardsContent = {
           <>
             Osoittaa teknisen osaamisen ja käytännön taidot rakentaa{" "}
             <span className="ptx2 font-bold">AI-agentteja</span>{" "}
-            <span className="ptx2 font-bold">IBM watsonx.ai</span> -alustalla
             sekä optimoida niiden suorituskykyä. Suorittaja osaa luokitella
             AI-agentteja päätöksentekotavan perusteella, kuvata agentin
             työnkulun jäsentämisen vaiheet, tunnistaa sopivat{" "}
