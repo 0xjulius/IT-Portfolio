@@ -305,21 +305,6 @@ export const projectsData = [
     badgeFi: "",
   },
   {
-    slug: "old-wordpress-portfolio",
-    tags: ["WordPress", "Elementor", "CMS"],
-    image: project11,
-    titleEn: "Old WordPress IT-portfolio",
-    titleFi: "Aiempi WordPress IT-portfolio",
-    descriptionEn:
-      "My own customized portfolio with WordPress and Elementor. Site has been redone with React.",
-    descriptionFi:
-      "Aiempi kustomoitu portfolioni WordPressillä ja Elementorilla. Sivusto on myöhemmin rakennettu uudelleen Reactilla.",
-    github: "",
-    live: "https://juliusaalto.com",
-    badgeEn: "",
-    badgeFi: "",
-  },
-  {
     slug: "bmi-calculator-python",
     publishedAt: "2022-02-07",
     updatedAt: "2024-02-21",
