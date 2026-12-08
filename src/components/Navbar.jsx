@@ -33,7 +33,10 @@ const navItems = [
 ];
 
 const desktopNavItemClass =
-  "font-semibold text-md sm:text-base xl:text-xl ptx py-1.5 px-4 rounded-full border border-transparent transition-all duration-300 ease-out cursor-pointer hover:scale-[1.03] hover:text-[1.06rem] xl:hover:text-[1.32rem] hover:text-[#16274d] hover:bg-gradient-to-r hover:from-[#c4dbff]/85 hover:via-[#d3d0ff]/85 hover:to-[#a6f0ff]/85 hover:border-white/80 hover:shadow-[0_0_16px_rgba(99,102,241,0.22)]";
+  "font-semibold text-md sm:text-base xl:text-xl ptx py-1.5 px-4 rounded-full border border-transparent transition-all duration-300 ease-out cursor-pointer hover:scale-[1.03] hover:text-[1.06rem] xl:hover:text-[1.32rem] hover:text-[#152036] hover:bg-gradient-to-r hover:from-[#e6fc68]/95 hover:via-[#d2f538]/95 hover:to-[#bce820]/95 hover:border-[#ecfccb] hover:shadow-md hover:shadow-lime-500/20";
+
+const mobileNavLinkClass =
+  "mobile-glow-item group relative cursor-pointer block py-3.5 px-8 text-white/90 hover:text-[#e9ff6e] font-semibold tracking-wide transition-colors duration-300";
 
 const Navbar = () => {
   const [nav, setNav] = useState(false);
@@ -70,6 +73,60 @@ const Navbar = () => {
 
   return (
     <nav className="nav absolute top-6 sm:top-8 right-4 lg:right-12 z-50 flex items-center justify-end w-full px-4 text-base xl:text-xl">
+      <style>{`
+        .mobile-glow-item {
+          position: relative;
+        }
+        .mobile-glow-item::before {
+          content: "";
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          left: 50%;
+          width: 100vw;
+          border-radius: 0;
+          background: linear-gradient(
+            90deg,
+            rgba(230, 252, 104, 0) 0%,
+            rgba(210, 245, 56, 0.24) 22%,
+            rgba(230, 252, 104, 0.02) 44%,
+            rgba(230, 252, 104, 0) 50%,
+            rgba(230, 252, 104, 0.02) 56%,
+            rgba(210, 245, 56, 0.24) 78%,
+            rgba(230, 252, 104, 0) 100%
+          );
+          border-top: 1px solid transparent;
+          border-bottom: 1px solid transparent;
+          border-image: linear-gradient(
+            90deg,
+            rgba(236, 252, 203, 0) 0%,
+            rgba(236, 252, 203, 0.42) 24%,
+            rgba(236, 252, 203, 0) 46%,
+            rgba(236, 252, 203, 0) 54%,
+            rgba(236, 252, 203, 0.42) 76%,
+            rgba(236, 252, 203, 0) 100%
+          ) 1;
+          opacity: 0;
+          transform: translateX(-50%) scaleY(0.85);
+          transition: opacity 280ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+          pointer-events: none;
+          z-index: -1;
+        }
+        .mobile-glow-item:hover::before,
+        .mobile-glow-item:focus-visible::before {
+          opacity: 1;
+          transform: translateX(-50%) scaleY(1);
+        }
+        .mobile-glow-label {
+          display: inline-block;
+          transition: text-shadow 280ms ease;
+        }
+        .mobile-glow-item:hover .mobile-glow-label,
+        .mobile-glow-item:focus-visible .mobile-glow-label {
+          text-shadow: 0 0 18px rgba(230, 252, 104, 0.45);
+        }
+      `}</style>
+
       {/* Desktop Navigation */}
       <ul className="hidden lg:flex items-center gap-1.5 px-6 py-2 card rounded-full shadow-lg whitespace-nowrap">
         {navItems.map((item) => (
@@ -135,9 +192,9 @@ const Navbar = () => {
                   <RouterLink
                     to={item.to}
                     onClick={() => setNav(false)}
-                    className="cursor-pointer block py-3 px-6 rounded-xl hover:bg-indigo-500/20 hover:text-cyan-300 transition-all duration-200"
+                    className={mobileNavLinkClass}
                   >
-                    {t[item.key]}
+                    <span className="mobile-glow-label">{t[item.key]}</span>
                   </RouterLink>
                 ) : location.pathname === "/" ? (
                   <ScrollLink
@@ -145,16 +202,16 @@ const Navbar = () => {
                     smooth={true}
                     duration={500}
                     onClick={() => setNav(false)}
-                    className="cursor-pointer block py-3 px-6 rounded-xl hover:bg-indigo-500/20 hover:text-cyan-300 transition-all duration-200"
+                    className={mobileNavLinkClass}
                   >
-                    {t[item.key]}
+                    <span className="mobile-glow-label">{t[item.key]}</span>
                   </ScrollLink>
                 ) : (
                   <button
                     onClick={() => handleNavClick(item.id)}
-                    className="cursor-pointer block w-full py-3 px-6 rounded-xl hover:bg-indigo-500/20 hover:text-cyan-300 transition-all duration-200 text-center"
+                    className={`${mobileNavLinkClass} w-full text-center`}
                   >
-                    {t[item.key]}
+                    <span className="mobile-glow-label">{t[item.key]}</span>
                   </button>
                 )}
               </li>

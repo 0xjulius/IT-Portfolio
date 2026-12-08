@@ -44,7 +44,7 @@ const ScrollToTopButton = () => {
       aria-label="Scroll to top"
       aria-hidden={!isVisible}
       tabIndex={isVisible ? 0 : -1}
-      className={`fixed bottom-10 right-10 z-50 bg-sky-500 hover:bg-sky-400 text-white rounded-full p-4 lg:p-5 focus:outline-none shadow-lg transition-all duration-500 ease-in-out active:scale-95 ${
+      className={`group/btn fixed bottom-10 right-10 z-50 cursor-pointer rounded-full border border-[#ecfccb] bg-gradient-to-r from-[#e6fc68] via-[#d2f538] to-[#bce820] p-4 lg:p-5 text-[#152036] shadow-lg shadow-lime-500/20 focus:outline-none transition-all duration-500 ease-in-out hover:scale-105 hover:brightness-105 hover:shadow-lime-500/35 active:scale-95 ${
         isVisible
           ? "opacity-100 translate-y-0 pointer-events-auto"
           : "opacity-0 translate-y-3 pointer-events-none"

@@ -540,7 +540,7 @@ const Hero = () => {
                       rotateX: ((50 - spot.y) / 50) * 2.5,
                       rotateY: ((spot.x - 50) / 50) * 2.5,
                       boxShadow:
-                        "0 0 24px rgba(99, 102, 241, 0.14), 0 18px 42px rgba(29, 41, 71, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8)",
+                        "0 0 26px rgba(190, 242, 41, 0.14), 0 18px 42px rgba(29, 41, 71, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85)",
                     }
                   : {
                       y: 0,
@@ -622,7 +622,7 @@ const Hero = () => {
                   to="projects"
                   smooth={true}
                   duration={500}
-                  className="group/btn inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-white bg-gradient-to-r from-[#c4dbff] via-[#d3d0ff] to-[#a6f0ff] px-6 py-3 text-sm font-semibold text-[#1d2947] shadow-lg shadow-indigo-500/15 transition duration-300 hover:scale-105 hover:shadow-indigo-500/30 sm:text-base"
+                  className="group/btn inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-[#ecfccb] bg-gradient-to-r from-[#e6fc68] via-[#d2f538] to-[#bce820] px-6 py-3 text-sm font-bold text-[#152036] shadow-lg shadow-lime-500/20 transition duration-300 hover:scale-105 hover:brightness-105 hover:shadow-lime-500/35 sm:text-base"
                 >
                   {t.projectsBtn}
                   <FaArrowRight className="text-xs transition-transform duration-300 group-hover/btn:translate-x-1" />

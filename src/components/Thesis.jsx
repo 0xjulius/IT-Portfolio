@@ -128,12 +128,12 @@ const Thesis = () => {
                 href={t.linkUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 px-6 py-3 text-base font-bold text-white shadow-sm transition-all hover:bg-sky-500"
+                className="group/btn inline-flex items-center justify-center gap-2.5 rounded-full border border-[#ecfccb] bg-gradient-to-r from-[#e6fc68] via-[#d2f538] to-[#bce820] px-6 py-3 text-base font-bold text-[#152036] shadow-lg shadow-lime-500/20 transition duration-300 hover:scale-105 hover:brightness-105 hover:shadow-lime-500/35"
               >
                 <span>{t.linkText}</span>
                 <FontAwesomeIcon
                   icon={faExternalLinkAlt}
-                  className="shrink-0 text-sm"
+                  className="shrink-0 text-sm transition-transform duration-300 group-hover/btn:translate-x-0.5"
                 />
               </a>
             </div>

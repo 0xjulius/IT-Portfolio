@@ -66,10 +66,10 @@ export default function ProjectRow({
             href={live}
             target="_blank"
             rel="noopener noreferrer"
-            className={`${btnBase} bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/30 hover:brightness-110`}
+            className={`${btnBase} group/btn border border-[#ecfccb] bg-gradient-to-r from-[#e6fc68] via-[#d2f538] to-[#bce820] font-bold text-[#152036] shadow-lg shadow-lime-500/20 hover:scale-[1.02] hover:brightness-105 hover:shadow-lime-500/35`}
           >
             <span>Demo</span>
-            <FaExternalLinkAlt className="text-[10px] flex-shrink-0" />
+            <FaExternalLinkAlt className="text-[10px] flex-shrink-0 transition-transform duration-300 group-hover/btn:translate-x-0.5" />
           </a>
         )}
         {hasArticle && (
